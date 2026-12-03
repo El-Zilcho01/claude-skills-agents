@@ -1,0 +1,109 @@
+{
+  "_comment": "Feed configuration for the Cybersecurity News Dashboard. Add a new source by appending an object to 'feeds'. No code changes required. 'type' is optional; the parser auto-detects RSS 2.0 vs Atom. Set 'enabled': false to skip a feed without deleting it. 'html_fallback' is an optional article-index URL scraped ONLY if the RSS feed fails. 'user_agent' is an optional per-feed override for sites that 403 the default SOC UA (e.g. Cloudflare-fronted sites that only allow browser UAs).",
+  "settings": {
+    "max_per_feed": 25,
+    "timeout_seconds": 20,
+    "retries": 2,
+    "user_agent": "Mozilla/5.0 (compatible; CyberNewsDashboard/1.0; +SOC-intel-aggregator)",
+    "dedupe_title_jaccard": 0.6
+  },
+  "feeds": [
+    {
+      "name": "BleepingComputer",
+      "url": "https://www.bleepingcomputer.com/feed/",
+      "enabled": true,
+      "html_fallback": "https://www.bleepingcomputer.com/news/security/"
+    },
+    {
+      "name": "The Hacker News",
+      "url": "https://feeds.feedburner.com/TheHackersNews",
+      "enabled": true,
+      "html_fallback": "https://thehackernews.com/"
+    },
+    {
+      "name": "Krebs on Security",
+      "url": "https://krebsonsecurity.com/feed/",
+      "enabled": true,
+      "html_fallback": "https://krebsonsecurity.com/"
+    },
+    {
+      "name": "Dark Reading",
+      "url": "https://www.darkreading.com/rss.xml",
+      "enabled": true,
+      "html_fallback": "https://www.darkreading.com/"
+    },
+    {
+      "name": "SecurityWeek",
+      "url": "https://www.securityweek.com/feed/",
+      "enabled": true,
+      "html_fallback": "https://www.securityweek.com/"
+    },
+    {
+      "name": "Cyber Security News",
+      "url": "https://cybersecuritynews.com/feed/",
+      "enabled": true,
+      "html_fallback": "https://cybersecuritynews.com/",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    },
+
+    {
+      "_group": "Authoritative advisories & vendor threat intelligence (Threat Intel Dashboard sources). Structured CVE feeds (CISA KEV, NVD, MSRC Update Guide) are NOT here — they are pulled by fetch_vulns.py and rendered verbatim."
+    },
+    {
+      "name": "CISA Alerts & Advisories",
+      "url": "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+      "enabled": true,
+      "html_fallback": "https://www.cisa.gov/news-events/cybersecurity-advisories",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    },
+    {
+      "name": "CERT/CC",
+      "url": "https://www.kb.cert.org/vuls/atomfeed/",
+      "enabled": true,
+      "html_fallback": "https://www.kb.cert.org/vuls/",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    },
+    {
+      "name": "Google Project Zero",
+      "url": "https://projectzero.google/feed.xml",
+      "enabled": true,
+      "html_fallback": "https://projectzero.google/",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    },
+    {
+      "name": "Google Threat Intelligence / TAG",
+      "url": "https://feeds.feedburner.com/GoogleOnlineSecurityBlog",
+      "enabled": true,
+      "html_fallback": "https://security.googleblog.com/",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    },
+    {
+      "name": "Cisco Talos",
+      "url": "https://blog.talosintelligence.com/rss/",
+      "enabled": true,
+      "html_fallback": "https://blog.talosintelligence.com/",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    },
+    {
+      "name": "Unit 42 (Palo Alto Networks)",
+      "url": "https://unit42.paloaltonetworks.com/feed/",
+      "enabled": true,
+      "html_fallback": "https://unit42.paloaltonetworks.com/",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    },
+    {
+      "name": "Rapid7",
+      "url": "https://www.rapid7.com/rss.xml",
+      "enabled": true,
+      "html_fallback": "https://www.rapid7.com/blog/",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    },
+    {
+      "name": "SANS Internet Storm Center",
+      "url": "https://isc.sans.edu/rssfeed_full.xml",
+      "enabled": true,
+      "html_fallback": "https://isc.sans.edu/",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    }
+  ]
+}
