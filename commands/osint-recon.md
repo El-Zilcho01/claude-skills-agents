@@ -296,17 +296,19 @@ require the corroboration Step 3d describes before any name here enters the asse
 Call `mcp__recon-mcp__ct_log_subdomains` for the apex domain.
 - This queries **two CT sources — crt.sh and Cert Spotter — concurrently and merges** the results; the response includes a `sources` map with per-source counts and any errors. Check it: if one source erred (e.g. crt.sh overloaded), note that coverage came from the other and consider a re-run later for completeness.
 
+**Output location:** all files below go in the per-client folder — run `mkdir -p $SOC_DIR/scans/<ClientShortName>` once first.
+
 **Supplement with passive CLI enum** (installed locally; run via Bash). Both use **public datasets only — no DNS resolution against the target**, so they stay passive:
 ```bash
 # subfinder — passive sources, silent, dedup
 subfinder -d <domain> -all -silent \
-  -o $SOC_DIR/scans/<ClientShortName>-subfinder-<YYYYMMDD>.txt
+  -o $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-subfinder-<YYYYMMDD>.txt
 # amass — passive mode ONLY (never plain `amass enum` here — that resolves against the target)
 amass enum -passive -d <domain> -silent \
-  -o $SOC_DIR/scans/<ClientShortName>-amass-<YYYYMMDD>.txt
+  -o $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-amass-<YYYYMMDD>.txt
 # merge + dedup CT + subfinder + amass into one candidate list for /scan-subnet's dnsx bridge
-sort -u $SOC_DIR/scans/<ClientShortName>-*-<YYYYMMDD>.txt \
-  > $SOC_DIR/scans/<ClientShortName>-subdomains-<YYYYMMDD>.txt
+sort -u $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-*-<YYYYMMDD>.txt \
+  > $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-subdomains-<YYYYMMDD>.txt
 ```
 ⚠ **`amass enum -passive` only** — plain `amass enum` (active) resolves names against the target's NS and crosses the passivity boundary; that belongs in `/scan-subnet`, not here.
 
@@ -314,7 +316,7 @@ sort -u $SOC_DIR/scans/<ClientShortName>-*-<YYYYMMDD>.txt \
 ```bash
 theHarvester -d <domain> \
   -b bing,duckduckgo,crtsh,otx,hackertarget,anubis,threatminer,urlscan \
-  -f $SOC_DIR/scans/<ClientShortName>-theharvester-<YYYYMMDD>
+  -f $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-theharvester-<YYYYMMDD>
 ```
 Fold theHarvester's hosts/subdomains into `<ClientShortName>-subdomains-<YYYYMMDD>.txt`, and carry its **emails/names** forward to Step 7 (footprint). These feed the phishing-surface narrative only — **never contact or test any discovered address here.**
 
@@ -332,8 +334,8 @@ Call `mcp__recon-mcp__wayback_urls` for the apex domain (leave `include_subdomai
 
 **Backup / wider net — `gau`** (`~/go/bin/gau`, run via Bash). `wayback_urls` reads **only** the Internet Archive; `gau` pulls the same historical URLs from **multiple archives at once — Wayback + Common Crawl + URLScan + AlienVault OTX** — so it catches endpoints the Wayback-only pass misses (or when Archive.org is down). Still fully passive: it reads those third-party archives and **sends nothing to the target** (`gau` only *lists* URLs; it does not fetch them — never pipe it into a live probe here):
 ```bash
-gau --subs --providers wayback,commoncrawl,otx,urlscan --o $SOC_DIR/scans/<ClientShortName>-gau-<YYYYMMDD>.txt <domain>
-sort -u $SOC_DIR/scans/<ClientShortName>-gau-<YYYYMMDD>.txt | wc -l   # dedupe; diff against the wayback_urls set
+gau --subs --providers wayback,commoncrawl,otx,urlscan --o $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-gau-<YYYYMMDD>.txt <domain>
+sort -u $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-gau-<YYYYMMDD>.txt | wc -l   # dedupe; diff against the wayback_urls set
 ```
 Its Common Crawl + OTX sources are the unique add over `wayback_urls` (Wayback) + `urlscan_search` (URLScan) you already ran. Same passivity rule: hand interesting paths forward as `/scan-subnet` targets; do not fetch them here. (`hakrawler`/`waybackurls` are **not** used on the blue side — `hakrawler` actively crawls the target → red-team/`katana`; `waybackurls` is a Wayback-only subset of `gau`.)
 
@@ -357,7 +359,7 @@ From the subdomains (Step 4) and their DNS records (Step 3), flag **dangling CNA
 while read -r sub; do
   cname=$(dig +short CNAME "$sub" @1.1.1.1)
   [ -n "$cname" ] && echo "$sub -> $cname"
-done < $SOC_DIR/scans/<ClientShortName>-subdomains-<YYYYMMDD>.txt
+done < $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-subdomains-<YYYYMMDD>.txt
 ```
 - Cross-reference each CNAME target against known takeover fingerprints (`NoSuchBucket`, `There isn't a GitHub Pages site here`, `Heroku | No such app`, unclaimed `*.azurewebsites.net`, etc.). The canonical reference is the **Can-I-Take-Over-XYZ** list.
 - **Passivity boundary:** identifying a *candidate* from the CNAME + a known-vulnerable service is passive. **Confirming** the takeover means fetching the subdomain or claiming the resource — that is **active** and belongs in `/scan-subnet` (or a controlled PoC with explicit authorization). Log candidates here as `info` with the dangling CNAME as evidence and note "takeover unconfirmed — verify in active phase."
@@ -423,9 +425,9 @@ Look for object storage exposed under the org's name — misconfigured S3/Azure/
 ```bash
 # cloud_enum — S3 + Azure + GCP in one pass (keywords = org short name / brand / domain root)
 cloud_enum -k <org> -k <domain_root> -k <brand> \
-  -l $SOC_DIR/scans/<ClientShortName>-cloudenum-<YYYYMMDD>.txt
+  -l $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-cloudenum-<YYYYMMDD>.txt
 # s3scanner — dedicated S3 check from a candidate-name list
-s3scanner -bucket-file $SOC_DIR/scans/<ClientShortName>-bucketnames-<YYYYMMDD>.txt scan
+s3scanner -bucket-file $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-bucketnames-<YYYYMMDD>.txt scan
 ```
 - An **OPEN / listable** bucket is a finding; a bucket that exists but is locked down is `info` (attack-surface note). **Do not download or exfiltrate** contents — record existence, access level, and a short sample listing as evidence only.
 - Severity guard: an open, listable bucket with sensitive-looking keys is a defensible `medium`/`high` **with** the listing as evidence; mere existence is `info`.
@@ -465,7 +467,7 @@ independent second source (`censys search 'services.software.product:{FortiOS, P
 naming that betrays a gateway — these are candidate perimeter devices to confirm in Step 5c(a):
 ```bash
 grep -iE 'vpn|sslvpn|remote|gp|globalprotect|anyconnect|pulse|ivanti|citrix|netscaler|fw|firewall|fortigate|forti|paloalto|asa|sonicwall|checkpoint|sophos|edge|gateway' \
-  $SOC_DIR/scans/<ClientShortName>-subdomains-<YYYYMMDD>.txt
+  $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-subdomains-<YYYYMMDD>.txt
 ```
 (These names are also added to Step 4's high-value-candidate list.) Corroborate with **urlscan.io**
 (Step 4b) — its rendered screenshots/titles/TLS issuers often name the vendor login page without
@@ -520,7 +522,7 @@ Leaked secrets in public code are a top real-world initial-access vector — act
 ```bash
 # Whole GitHub org — needs a read-only token in $GITHUB_TOKEN (public repos only; no target contact)
 trufflehog github --org=<org> --only-verified --json \
-  > $SOC_DIR/scans/<ClientShortName>-trufflehog-<YYYYMMDD>.json
+  > $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-trufflehog-<YYYYMMDD>.json
 # A single known repo (no token needed for public repos)
 trufflehog github --repo=https://github.com/<org>/<repo> --only-verified --json
 ```
@@ -531,7 +533,7 @@ trufflehog github --repo=https://github.com/<org>/<repo> --only-verified --json
 **Username / people OSINT with `sherlock`.** For handles tied to the org (from theHarvester names/emails, or known org usernames), enumerate their presence across platforms — this supports the social-engineering / phishing-surface narrative. Third-party lookups only (queries the platforms, not the target):
 ```bash
 sherlock <username> --timeout 10 --print-found \
-  --output $SOC_DIR/scans/<ClientShortName>-sherlock-<username>-<YYYYMMDD>.txt
+  --output $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-sherlock-<username>-<YYYYMMDD>.txt
 ```
 Record only what's relevant to the engagement narrative (org-linked accounts, work/personal overlap). Respect privacy — this is footprint *context*, not targeting of individuals; **do not contact or test any account.**
 
@@ -539,7 +541,7 @@ Record only what's relevant to the engagement narrative (org-linked accounts, wo
 ```bash
 # DOMAIN mode — KEYLESS. Which known breaches involved the org's mail domain, how many
 # accounts, and what data classes (incl. whether passwords/creds) leaked. Always run this.
-hibp-check <domain> -o json > $SOC_DIR/scans/<ClientShortName>-hibp-<YYYYMMDD>.json
+hibp-check <domain> -o json > $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-hibp-<YYYYMMDD>.json
 # ACCOUNT mode — per-address membership. Needs an HIBP API key in ~/.config/hibp/api_key
 # (chmod 600) or $HIBP_API_KEY; degrades with a clear message if absent. Feed org emails
 # theHarvester surfaced (above) — never invent addresses, never test the credential.
@@ -551,7 +553,7 @@ hibp-check --account <email1> <email2> -o json
 ```bash
 # Pull metadata from docs already downloaded to the engagement scans dir
 exiftool -Author -Creator -Producer -Company -LastModifiedBy -Software -a -G1 \
-  $SOC_DIR/scans/docs/*.pdf $SOC_DIR/scans/docs/*.docx 2>/dev/null
+  $SOC_DIR/scans/<ClientShortName>/docs/*.pdf $SOC_DIR/scans/<ClientShortName>/docs/*.docx 2>/dev/null
 ```
 Log recurring internal usernames / software versions as `info` footprint (feeds the phishing-surface and CVE-mapping narrative). Never contact a named person.
 
@@ -571,7 +573,7 @@ Optional but high-value: after the targeted steps above, run a broad **passive-o
 # -u passive = passive-only modules; never use `-u all`/`footprint`/`investigate` here
 # (those enable modules that resolve/probe the target → active, hand to /scan-subnet).
 spiderfoot -s <domain> -u passive -o json -q \
-  > $SOC_DIR/scans/<ClientShortName>-spiderfoot-<YYYYMMDD>.json
+  > $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-spiderfoot-<YYYYMMDD>.json
 ```
 - Treat SpiderFoot output as **candidate** intel, not authorized scope: fold new subdomains back into Step 4's list, new IPs into Step 5 (still subject to the Step 1 authorization gate before any active work), and de-dup against what the targeted steps already found so the report doesn't double-count.
 - Some SpiderFoot modules need API keys (Shodan/VT/etc.) to enrich; it runs without them, just with thinner results. Same severity guard — passive/inferred → cap at `medium`.

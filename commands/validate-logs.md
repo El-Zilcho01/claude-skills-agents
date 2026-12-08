@@ -98,10 +98,11 @@ stack catches the **generic, unbranded** case.
   tells you nothing useful about threshold tuning.
 
 ```bash
+mkdir -p $SOC_DIR/scans/<Client>   # per-client output folder
 # operator runs this against the OWN monitored host/sensor; note the source IP + start time,
 # then feed the captured EVTX/pcap into this skill as <evidence_path>.
 python3 ~/portscanner.py <own_sensor_host> -p external --rate 50 --json \
-  -o $SOC_DIR/scans/<Client>-detticket-stimulus-<YYYYMMDD>.jsonl
+  -o $SOC_DIR/scans/<Client>/<Client>-detticket-stimulus-<YYYYMMDD>.jsonl
 # → record: STIMULUS src=<scanner_ip> dst=<own_sensor_host> start=<HH:MM:SSZ> rate=50 ports=external
 ```
 
@@ -122,10 +123,10 @@ neither with the raw event present is "logged, not alerted"; no event at all is 
 chainsaw hunt <evidence_path> \
   --sigma ~/sigma/rules/windows/ \
   --mapping /usr/local/share/chainsaw/mappings/sigma-event-logs-all.yml \
-  --skip-errors -o $SOC_DIR/scans/<Client>-chainsaw-<YYYYMMDD>.jsonl --json
+  --skip-errors -o $SOC_DIR/scans/<Client>/<Client>-chainsaw-<YYYYMMDD>.jsonl --json
 
 # hayabusa — second engine + timeline (wrapper injects -r /opt/hayabusa/rules)
-hayabusa dfir-timeline -d <evidence_path> -o $SOC_DIR/scans/<Client>-hayabusa-<YYYYMMDD>.csv
+hayabusa dfir-timeline -d <evidence_path> -o $SOC_DIR/scans/<Client>/<Client>-hayabusa-<YYYYMMDD>.csv
 ```
 - ~80 Sigma rules use the `windash` modifier chainsaw can't parse — skipped, not fatal.
 - To answer "was the activity **logged at all**" (even when no rule fired), parse the raw EVTX for
@@ -138,11 +139,11 @@ hayabusa dfir-timeline -d <evidence_path> -o $SOC_DIR/scans/<Client>-hayabusa-<Y
 
 ```bash
 # suricata — did a network rule alert? (ET Open)
-suricata -r <evidence_path> -l $SOC_DIR/scans/sur-<YYYYMMDD>/
-jq -c 'select(.event_type=="alert")' $SOC_DIR/scans/sur-<YYYYMMDD>/eve.json
+suricata -r <evidence_path> -l $SOC_DIR/scans/<Client>/sur-<YYYYMMDD>/
+jq -c 'select(.event_type=="alert")' $SOC_DIR/scans/<Client>/sur-<YYYYMMDD>/eve.json
 
 # zeek — was the connection/flow even recorded? (logged-but-not-alerted evidence)
-cd $SOC_DIR/scans && zeek -r <evidence_path>   # → conn.log, http.log, dns.log, ssl.log, …
+cd $SOC_DIR/scans/<Client> && zeek -r <evidence_path>   # → conn.log, http.log, dns.log, ssl.log, …
 ```
 - A suricata `alert` matching the finding's src/dst/URI → **alerted**.
 - No alert but a matching `conn.log`/`http.log` entry in zeek → **logged, not alerted**.

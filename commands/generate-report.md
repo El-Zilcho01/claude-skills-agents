@@ -136,8 +136,8 @@ GROUP BY COALESCE(detection_status,'not-checked');
 - Take the engagement `name` field (e.g. `"ACME Guest Network Audit — May 2026"`)
 - Sanitize: replace spaces with `-`, remove `—` and special characters, collapse multiple hyphens
 - Result example: `ACME-Guest-Network-Audit-May2026`
-- HTML output: `$SOC_DIR/reports/<sanitized-name>.html`
-- PDF output:  `$SOC_DIR/reports/<sanitized-name>.pdf`
+- HTML output: `$SOC_DIR/reports/<ClientShortName>/<sanitized-name>.html`
+- PDF output:  `$SOC_DIR/reports/<ClientShortName>/<sanitized-name>.pdf`
 
 ---
 
@@ -427,7 +427,7 @@ Before rendering the PDF, lint the generated HTML against the controlled-languag
 finalized until it passes (or the operator explicitly waives a flag).
 
 ```bash
-python3 "$SOC_DIR/report-templates/ste_lint.py" "$SOC_DIR/reports/<sanitized-name>.html"
+python3 "$SOC_DIR/report-templates/ste_lint.py" "$SOC_DIR/reports/<ClientShortName>/<sanitized-name>.html"
 ```
 
 Interpret the output:
@@ -442,7 +442,7 @@ Interpret the output:
 - The **Gunning Fog** line is advisory (HTML markup inflates it): sanity-check that the Executive
   Summary reads at roughly grade 12, not that the whole document hits a number.
 - **Optional — Vale (advisory, never blocking).** If `vale` is on PATH, also run
-  `vale --config "$SOC_DIR/report-templates/vale/.vale.ini" "$SOC_DIR/reports/<sanitized-name>.html"`
+  `vale --config "$SOC_DIR/report-templates/vale/.vale.ini" "$SOC_DIR/reports/<ClientShortName>/<sanitized-name>.html"`
   and fix any clear wins it reports (wordiness, passive voice, inconsistent terms). Skip silently
   if Vale or its config is absent. Use the default `security` profile for `ste_lint.py` here —
   `--profile general` is for non-security writing and must not be used to pass this gate.
@@ -467,8 +467,8 @@ Rules and caveats: `~/.claude/skills/soc-tooling-notes/SKILL.md` → "Privacy va
 ```bash
 PV=~/tools/privacy-vault/privacy_vault.py
 SESS="<engagement_id>"                       # must match ^[A-Za-z0-9_-]+$ — abort otherwise
-IN="$SOC_DIR/reports/<sanitized-name>.html"
-OUT="$SOC_DIR/reports/<sanitized-name>.shareable.html"
+IN="$SOC_DIR/reports/<ClientShortName>/<sanitized-name>.html"
+OUT="$SOC_DIR/reports/<ClientShortName>/<sanitized-name>.shareable.html"
 
 # 1. Encoding guard — sanitize-file reads UTF-8 and silently passes UTF-16 untouched.
 file "$IN"                                   # if UTF-16: iconv -f UTF-16 -t UTF-8 to a temp copy first
@@ -509,8 +509,9 @@ in Step 4 from the `.shareable.html` and name the file accordingly.
 ## Step 4 — Render PDF
 
 ```bash
-weasyprint $SOC_DIR/reports/<sanitized-name>.html \
-           $SOC_DIR/reports/<sanitized-name>.pdf
+mkdir -p $SOC_DIR/reports/<ClientShortName>   # one folder per client
+weasyprint $SOC_DIR/reports/<ClientShortName>/<sanitized-name>.html \
+           $SOC_DIR/reports/<ClientShortName>/<sanitized-name>.pdf
 ```
 
 ---
@@ -520,17 +521,17 @@ weasyprint $SOC_DIR/reports/<sanitized-name>.html \
 Print a summary:
 ```
 Report generated:
-  HTML: $SOC_DIR/reports/<sanitized-name>.html
-  PDF:  $SOC_DIR/reports/<sanitized-name>.pdf
+  HTML: $SOC_DIR/reports/<ClientShortName>/<sanitized-name>.html
+  PDF:  $SOC_DIR/reports/<ClientShortName>/<sanitized-name>.pdf
   Findings: N (X critical, X high, X medium, X low, X info)
   Pages: [check PDF page count if possible]
 ```
 
 Open the PDF automatically:
 ```bash
-DISPLAY=:0 xdg-open $SOC_DIR/reports/<sanitized-name>.pdf 2>/dev/null &
+DISPLAY=:0 xdg-open $SOC_DIR/reports/<ClientShortName>/<sanitized-name>.pdf 2>/dev/null &
 # macOS fallback:
-open $SOC_DIR/reports/<sanitized-name>.pdf 2>/dev/null &
+open $SOC_DIR/reports/<ClientShortName>/<sanitized-name>.pdf 2>/dev/null &
 ```
 
 ---

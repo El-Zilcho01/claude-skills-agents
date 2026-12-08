@@ -198,7 +198,7 @@ Do not proceed to Step 2 until the check prints `ROE_COMPLETE`.
 
 ## Step 2 — Host discovery
 
-Save all scan output files to `$SOC_DIR/scans/` using this naming convention:
+Save all scan output files to `$SOC_DIR/scans/<ClientShortName>/` (one folder per client — create it first with `mkdir -p $SOC_DIR/scans/<ClientShortName>`; `<ClientShortName>` is the same short name used in the filenames) using this naming convention:
 `<ClientShortName>-<subnet_dashes>-<phase>-<YYYYMMDD>.nmap`
 Example: `ACME-10.0.0.0-16-discovery-20260521.nmap`
 
@@ -206,13 +206,13 @@ Example: `ACME-10.0.0.0-16-discovery-20260521.nmap`
 
 ### Internal scan
 ```bash
-sudo nmap -sn -T2 --scan-delay 500ms --max-rate 50 <subnet> -oN $SOC_DIR/scans/<filename>
+sudo nmap -sn -T2 --scan-delay 500ms --max-rate 50 <subnet> -oN $SOC_DIR/scans/<ClientShortName>/<filename>
 ```
 
 ### External scan
 ICMP is typically blocked externally — use `-Pn` and treat TCP-response as alive:
 ```bash
-nmap -sn -Pn -T2 --scan-delay 500ms --max-rate 50 --max-retries 1 <subnet> -oN $SOC_DIR/scans/<filename>
+nmap -sn -Pn -T2 --scan-delay 500ms --max-rate 50 --max-retries 1 <subnet> -oN $SOC_DIR/scans/<ClientShortName>/<filename>
 ```
 
 Parse the output to build a list of live host IPs. If no hosts are found on an external scan, proceed to Step 3 with the full IP list anyway (hosts may be up but blocking ping).
@@ -233,10 +233,10 @@ narrow the range instead of raising the rate.
 sudo masscan <subnet> \
   -p22,23,25,80,110,135,139,143,389,443,445,500,587,993,995,1194,1443,1723,2083,2087,2096,3306,3389,4443,4500,5060,5061,5900,8080,8443,8888,9090,9443,10443 \
   --max-rate 1000 --open \
-  -oL $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-masscan-<YYYYMMDD>.txt
+  -oL $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-masscan-<YYYYMMDD>.txt
 # Extract unique live host IPs for the stealth nmap service scan (Step 3):
-awk '/^open/ {print $4}' $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-masscan-<YYYYMMDD>.txt \
-  | sort -u > $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-livehosts-<YYYYMMDD>.txt
+awk '/^open/ {print $4}' $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-masscan-<YYYYMMDD>.txt \
+  | sort -u > $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-livehosts-<YYYYMMDD>.txt
 ```
 Use the resulting `livehosts` file as `<live_hosts_space_separated>` in Step 3 — nmap then runs its
 slow, stealthy `-sV` pass against only the hosts masscan proved alive, keeping the detailed scan
@@ -249,10 +249,10 @@ a rate cap and emits JSON the rest of the PD chain consumes directly. Prefer it 
 stealth pass — same scope/authorization/rate discipline applies:
 ```bash
 naabu -list <ip_or_range_file> -rate 500 -silent \
-  -o $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-naabu-<YYYYMMDD>.txt   # host:port lines
+  -o $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-naabu-<YYYYMMDD>.txt   # host:port lines
 # unique live hosts → the Step 3 nmap -sV target list (same as the masscan bridge above):
-cut -d: -f1 $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-naabu-<YYYYMMDD>.txt \
-  | sort -u > $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-livehosts-<YYYYMMDD>.txt
+cut -d: -f1 $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-naabu-<YYYYMMDD>.txt \
+  | sort -u > $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-livehosts-<YYYYMMDD>.txt
 ```
 Either scanner feeds the **same** stealth nmap `-sV` pass in Step 3 — pick masscan for raw speed on
 huge ranges, naabu for PD-chain interop and a gentler rate.
@@ -297,9 +297,9 @@ consolation prize:
 # --format hostport writes a ready-to-pipe host:port list (no jq needed); rate-capped + jittered.
 python3 ~/portscanner.py 10.0.0.0/28 -p external \
   --socks5 127.0.0.1:1080 --rate 50 --jitter 0.3 --randomize --retries 2 \
-  --format hostport -o $SOC_DIR/scans/<ClientShortName>-pivot-livehostports-<YYYYMMDD>.txt
+  --format hostport -o $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-pivot-livehostports-<YYYYMMDD>.txt
 # feed it straight into the PD chain:
-httpx -l $SOC_DIR/scans/<ClientShortName>-pivot-livehostports-<YYYYMMDD>.txt ...   # Step 4c
+httpx -l $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-pivot-livehostports-<YYYYMMDD>.txt ...   # Step 4c
 # for the DB, re-run (or run once) with --json instead of --format hostport — the JSON carries
 # host/port/service/banner per line for the Step 7 hosts/findings inserts.
 ```
@@ -328,7 +328,7 @@ sudo nmap -sS -T2 -f --mtu 24 \
 2083,2087,2096,3306,3389,4443,4500,5060,5061,5900,8080,8443,8888,9090,9443,10443 \
   --version-intensity 2 -sV --open \
   <live_hosts_space_separated> \
-  -oA $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-services-<YYYYMMDD>
+  -oA $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-services-<YYYYMMDD>
 ```
 
 For internal scans, add the FTP/DNS/AD/DB ports but keep every timing/fragmentation/rate flag intact:
@@ -340,7 +340,7 @@ sudo nmap -sS -T2 -f --mtu 24 \
 6379,8080,8443,8888,9090,9100,9443,10443,27017 \
   --version-intensity 2 -sV --open \
   <live_hosts_space_separated> \
-  -oA $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-services-internal-<YYYYMMDD>
+  -oA $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-services-internal-<YYYYMMDD>
 ```
 
 The port list may be adjusted per target profile, but the `-sS -T2 -f --mtu 24 --scan-delay 500ms --max-rate 50` flags must stay intact. Parse results: for each host, record IP, open ports, and service banners.
@@ -374,7 +374,7 @@ Deeper unauthenticated share/object recon (still low-risk, targeted to AD hosts)
 ```bash
 smbmap -H <ip>                                    # share list + read/write perms at a glance
 smbclient -L //<ip>/ -N                           # null-session share listing (manual browse: smbclient //<ip>/<share> -N)
-ldapdomaindump -u '' -p '' ldap://<dc_ip> -o $SOC_DIR/scans/ldd-<ip>-<YYYYMMDD>/  # anon LDAP → users/groups/computers HTML+JSON (if anon bind allowed)
+ldapdomaindump -u '' -p '' ldap://<dc_ip> -o $SOC_DIR/scans/<ClientShortName>/ldd-<ip>-<YYYYMMDD>/  # anon LDAP → users/groups/computers HTML+JSON (if anon bind allowed)
 ```
 
 ### 1b. Pre-auth user enumeration & Kerberos roasting (quiet, high-value)
@@ -489,7 +489,7 @@ GET per host and is low-noise.
 
 Build the web-host target file from the live hosts in Step 3 (one IP per line):
 ```bash
-WEB=$SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-webhosts-<YYYYMMDD>.txt
+WEB=$SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-webhosts-<YYYYMMDD>.txt
 printf '%s\n' <ip1> <ip2> ... > "$WEB"
 ```
 
@@ -499,10 +499,10 @@ output, keeping only web ports as `host:port` lines (httpx probes those directly
 ```bash
 # from a --format hostport file:
 grep -E ':(80|443|8080|8443|8888|9090|9443)$' \
-  $SOC_DIR/scans/<ClientShortName>-pivot-livehostports-<YYYYMMDD>.txt | sort -u > "$WEB"
+  $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-pivot-livehostports-<YYYYMMDD>.txt | sort -u > "$WEB"
 # …or from a --json connectscan:
 # jq -r 'select([.port]|inside([80,443,8080,8443,8888,9090,9443])) | "\(.host):\(.port)"' \
-#   $SOC_DIR/scans/<ClientShortName>-<host>-connectscan-<YYYYMMDD>.jsonl | sort -u > "$WEB"
+#   $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<host>-connectscan-<YYYYMMDD>.jsonl | sort -u > "$WEB"
 ```
 ⚠ **If Step 2 scanned through a SOCKS pivot, the whole web chain must traverse the same proxy** —
 add `-proxy socks5://<HOST:PORT>` to the `httpx` and `katana` commands below (and `nuclei` in
@@ -515,20 +515,20 @@ serve web and captures status/title/tech/server):
 httpx -l "$WEB" \
   -sc -title -td -server -location -ip -silent \
   -rl 10 -threads 10 -timeout 10 -retries 1 \
-  -json -o $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-httpx-<YYYYMMDD>.jsonl
+  -json -o $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-httpx-<YYYYMMDD>.jsonl
 # derive the live-URL list the next two stages consume:
 jq -r 'select(.url) | .url' \
-  $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-httpx-<YYYYMMDD>.jsonl \
-  > $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-liveurls-<YYYYMMDD>.txt
+  $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-httpx-<YYYYMMDD>.jsonl \
+  > $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-liveurls-<YYYYMMDD>.txt
 ```
 
 **2. katana — bounded crawl** for endpoints/parameters/JS routes (depth-capped and rate-limited
 to stay stealthy). Raise `-depth` to 3 and add `-kf robotstxt,sitemapxml` only if you need known
 files (that flag requires depth ≥ 3):
 ```bash
-katana -list $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-liveurls-<YYYYMMDD>.txt \
+katana -list $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-liveurls-<YYYYMMDD>.txt \
   -depth 2 -js-crawl -rl 10 -c 3 -rd 1 -timeout 10 -silent \
-  -o $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-katana-<YYYYMMDD>.txt
+  -o $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-katana-<YYYYMMDD>.txt
 ```
 **Wider net when a plain crawl comes up thin — use katana's own modes, not a second crawler.** A
 second active crawler (e.g. `hakrawler`) just re-fetches the same target for more traffic/noise and
@@ -542,11 +542,11 @@ negligible new coverage — katana v1.6+ already supersets it. Reach for these i
 Chromium; `--delay`/`--threads` kept gentle):
 ```bash
 gowitness scan file \
-  -f $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-liveurls-<YYYYMMDD>.txt \
+  -f $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-liveurls-<YYYYMMDD>.txt \
   --chrome-path /usr/bin/chromium \
-  --screenshot-path $SOC_DIR/scans/screenshots-<subnet_dashes>-<YYYYMMDD> \
+  --screenshot-path $SOC_DIR/scans/<ClientShortName>/screenshots-<subnet_dashes>-<YYYYMMDD> \
   --threads 4 --delay 3 --timeout 30 \
-  --write-db --write-db-uri sqlite://$SOC_DIR/scans/gowitness-<subnet_dashes>-<YYYYMMDD>.sqlite3
+  --write-db --write-db-uri sqlite://$SOC_DIR/scans/<ClientShortName>/gowitness-<subnet_dashes>-<YYYYMMDD>.sqlite3
 # browse results later with: gowitness report server --db-uri sqlite://<the .sqlite3 above>
 ```
 
@@ -565,8 +565,8 @@ gowitness scan file \
 For each live host, perform a reverse DNS lookup. **Prefer the locally installed `dnsx`** — it
 resolves PTRs in bulk with no third-party quota and is already in the toolchain:
 ```bash
-dnsx -l $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-livehosts-<YYYYMMDD>.txt \
-  -ptr -resp -silent -o $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-ptr-<YYYYMMDD>.txt
+dnsx -l $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-livehosts-<YYYYMMDD>.txt \
+  -ptr -resp -silent -o $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-ptr-<YYYYMMDD>.txt
 # single host: dig +short -x <ip> @8.8.8.8
 ```
 Fall back to the HackerTarget API only if you need it (note: ~50 lookups/day on the free tier, so
@@ -588,9 +588,9 @@ Save DNS results in the host's `notes` field in the DB.
 **Bulk-resolve passive subdomains with `dnsx`.** When `/osint-recon` produced a subdomain list
 (CT logs / `subfinder`), resolve it here to turn names into IPs and drop dead entries:
 ```bash
-dnsx -l $SOC_DIR/scans/<ClientShortName>-subdomains-<YYYYMMDD>.txt \
+dnsx -l $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-subdomains-<YYYYMMDD>.txt \
   -a -resp -silent \
-  -o $SOC_DIR/scans/<ClientShortName>-resolved-<YYYYMMDD>.txt
+  -o $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-resolved-<YYYYMMDD>.txt
 ```
 This is the passive→active bridge: `/osint-recon` collected the names without touching the
 target; `dnsx` resolves them so you can see which map to **authorized in-scope IPs**.
@@ -675,13 +675,13 @@ target):
 ```bash
 nuclei -update-templates    # per the "update tools before scanning" rule
 
-LIVEURLS=$SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-liveurls-<YYYYMMDD>.txt
+LIVEURLS=$SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-liveurls-<YYYYMMDD>.txt
 nuclei -list "$LIVEURLS" \
   -rl 10 -c 10 -timeout 10 -retries 1 \
   -severity low,medium,high,critical \
   -etags intrusive,dos,fuzzing,brute-force \
   -stats -silent \
-  -jsonl -o $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-nuclei-<YYYYMMDD>.jsonl
+  -jsonl -o $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-nuclei-<YYYYMMDD>.jsonl
 ```
 - `-rl 10 -c 10` holds nuclei to the same gentle rate as the httpx/katana passes; `-etags` drops
   the templates that would breach stealth or risk instability. Drop `-severity` to include `info`
@@ -764,9 +764,9 @@ for t in hydra medusa ffuf ncrack; do which "$t" >/dev/null 2>&1 && echo "$t OK"
 
 **1. Identify login endpoints** from the Step 4c crawl/probe output:
 ```bash
-LIVEURLS=$SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-liveurls-<YYYYMMDD>.txt
+LIVEURLS=$SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-liveurls-<YYYYMMDD>.txt
 grep -iE '/(login|signin|log-in|sign-in|auth|portal|admin|wp-login\.php)' \
-  $SOC_DIR/scans/<ClientShortName>-<subnet_dashes>-katana-<YYYYMMDD>.txt "$LIVEURLS" \
+  $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<subnet_dashes>-katana-<YYYYMMDD>.txt "$LIVEURLS" \
   2>/dev/null | sort -u
 ```
 
@@ -787,7 +787,7 @@ grep -iE '/(login|signin|log-in|sign-in|auth|portal|admin|wp-login\.php)' \
 hydra -C combos.txt -t 1 -W 5 -w 30 \
   <host> https-form-post \
   "/login:username=^USER^&password=^PASS^:F=incorrect" \
-  -o $SOC_DIR/scans/<ClientShortName>-<host>-stuffing-<YYYYMMDD>.txt
+  -o $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<host>-stuffing-<YYYYMMDD>.txt
 ```
 `-t 1 -W 5 -w 30` keeps it to one thread with a 5s connect wait and 30s between attempts — slower
 than hydra's defaults, deliberately, to stay under lockout/rate detection. `-C combos.txt` feeds
@@ -854,7 +854,7 @@ for the two inserts above — one JSON object per open port carrying `host` / `p
 the finding `evidence` (and in the host `notes`), `port` as `<primary_port>`, and tag each
 open-port finding **T1046** (Network Service Discovery) — the same technique as any port sweep:
 ```bash
-jq -c '.' $SOC_DIR/scans/<ClientShortName>-<host>-connectscan-<YYYYMMDD>.jsonl | while read -r row; do
+jq -c '.' $SOC_DIR/scans/<ClientShortName>/<ClientShortName>-<host>-connectscan-<YYYYMMDD>.jsonl | while read -r row; do
   H=$(jq -r '.host' <<<"$row"); P=$(jq -r '.port' <<<"$row")
   SVC=$(jq -r '.service' <<<"$row"); B=$(jq -r '.banner // ""' <<<"$row")
   # → build the hosts + info-finding INSERTs from H/P/SVC/B (evidence="$B", port=$P, attack_id='T1046').
@@ -942,11 +942,11 @@ CREDENTIAL STUFFING (Step 6d — web login, authorized only)
   Lockout/CAPTCHA halts:   N
 
 SCAN FILES
-  $SOC_DIR/scans/<discovery-file>.nmap
-  $SOC_DIR/scans/<services-file>.nmap
-  $SOC_DIR/scans/<httpx-file>.jsonl
-  $SOC_DIR/scans/<katana-file>.txt
-  $SOC_DIR/scans/screenshots-<subnet>-<date>/
+  $SOC_DIR/scans/<ClientShortName>/<discovery-file>.nmap
+  $SOC_DIR/scans/<ClientShortName>/<services-file>.nmap
+  $SOC_DIR/scans/<ClientShortName>/<httpx-file>.jsonl
+  $SOC_DIR/scans/<ClientShortName>/<katana-file>.txt
+  $SOC_DIR/scans/<ClientShortName>/screenshots-<subnet>-<date>/
 
 DB
   Hosts inserted/updated:  N

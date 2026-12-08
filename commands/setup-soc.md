@@ -908,7 +908,7 @@ Other services: 161 (SNMP), 5432 (PostgreSQL), 6379 (Redis), 9100 (print), 27017
 ## Report Convention
 
 **Skill:** `/generate-report <engagement_id>`
-**Output:** `<SOC_DIR>/reports/`
+**Output:** `<SOC_DIR>/reports/<ClientShortName>/`
 **Template:** `<SOC_DIR>/report-templates/executive-clean-full.html`
 **PDF renderer:** weasyprint
 
