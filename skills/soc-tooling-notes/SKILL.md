@@ -18,7 +18,7 @@ Before running **any** scan or active recon (mcpwn tools: `nmap_scan`, `gobuster
   `go install ...@latest` into `~/go/bin`, then `sudo install -m0755` into `/usr/local/bin`
   (which precedes `/usr/bin` on PATH). Run `nuclei -update-templates` after updating nuclei.
 - **`vale`** (advisory prose linter for reports/`tech-writer`; config
-  `~/OSINT/report-templates/vale/.vale.ini`): go-installed from `github.com/vale-cli/vale/v3/cmd/vale`
+  `~/SOC/report-templates/vale/.vale.ini`): go-installed from `github.com/vale-cli/vale/v3/cmd/vale`
   (the old `errata-ai` module path fails). Needs Go ≥ 1.25.7 — the toolchain auto-switches. Its
   style packages refresh with `vale --config <ini> sync`. Both are handled by `preflight-update.sh`.
 - Only pull/update what the upcoming scan actually needs — don't block on unrelated tools.
@@ -106,7 +106,7 @@ Before running **any** scan or active recon (mcpwn tools: `nmap_scan`, `gobuster
   error until a key is added into `~/.config/{virustotal,whoxy}/api_key` (`chmod 600`; no restart
   needed). See the key-files note below.
 - **Only two MCP servers are configured:** `mcpwn` (red/active) + `recon-mcp` (blue/passive). The
-  old `~/OSINT/CLAUDE.md` "MCP stack" table (fetch/filesystem/sqlite/playwright) was fictional —
+  old `~/SOC/CLAUDE.md` "MCP stack" table (fetch/filesystem/sqlite/playwright) was fictional —
   now corrected to match reality.
 - **red-team.md corrections:** removed the stale `mcp__mcpwn__dnsx` grant (use `~/go/bin/dnsx`);
   `hydra`+`medusa` DO exist (an earlier def wrongly said "no standalone hydra"); `masscan` is
@@ -209,7 +209,7 @@ what was already covered vs. newly added, so we don't re-litigate it:
     `findings.detection_status`/`detection_evidence`/`attack_id`, so `/validate-logs` would crash
     (`no such column`). `setup-soc` Step 7b migration *does* define them — it had just never been
     re-run on the live DB. Fixed live via `ALTER TABLE ... ADD COLUMN` + backfilled
-    `detection_status='not-checked'` (backup: `osint-data.db.bak.pre-detection-*`). **Rule:
+    `detection_status='not-checked'` (backup: `soc.db.bak.pre-detection-*`). **Rule:
     after editing the schema in `setup-soc`, re-run `/setup-soc` (idempotent) on existing DBs** —
     the other skills assume the migrated schema but don't trigger the migration themselves.
   - **`scope_id` capture gap (both gates):** `/scan-subnet` Step 1 + `/osint-recon` Step 1
@@ -233,7 +233,7 @@ what was already covered vs. newly added, so we don't re-litigate it:
     Step 6c web tools or masscan/naabu (only nmap/httpx/katana/gowitness/dnsx/nuclei); no
     `httpx -version` shim-guard despite the documented Python-httpx PATH collision; `generate-report`
     weasyprint check has a `||`/`&&` precedence bug that can false-report MISSING, and reads a
-    hardcoded `~/OSINT/.soc-config` instead of `$SOC_DIR`; no SPF/DMARC or DNSBL *summary* section
+    hardcoded `~/SOC/.soc-config` instead of `$SOC_DIR`; no SPF/DMARC or DNSBL *summary* section
     in the report (they appear only as `info` findings); the Step 1 gate ignores the `exclusions`
     table (current row is prose, so harmless today); `open_findings`/`active_scope` views are unused.
 - **Newly added (2026-08-03, full-disk audit — "what else can't the blue agent see"):**

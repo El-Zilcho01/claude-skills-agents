@@ -37,7 +37,7 @@ Determine:
 - `HOME_DIR` — the resolved home directory path (never use `~`, always the absolute path)
 - OS family: Debian/Ubuntu (`apt`), Arch (`pacman`), RHEL/Fedora (`dnf`), macOS (`brew`), WSL (treat as Debian)
 
-Set `SOC_DIR=$HOME_DIR/OSINT` and `SOC_DB=$HOME_DIR/OSINT/osint-data.db`.
+Set `SOC_DIR=$HOME_DIR/SOC` and `SOC_DB=$HOME_DIR/SOC/soc.db`.
 
 ---
 
@@ -291,8 +291,8 @@ Write the file `$SOC_DIR/.soc-config` with these exact contents (use the Write t
 SOC_OPERATOR_NAME=<OPERATOR_NAME>
 SOC_OPERATOR_EMAIL=<OPERATOR_EMAIL>
 SOC_OPERATOR_ORG=<OPERATOR_ORG>
-SOC_DIR=<HOME_DIR>/OSINT
-SOC_DB=<HOME_DIR>/OSINT/osint-data.db
+SOC_DIR=<HOME_DIR>/SOC
+SOC_DB=<HOME_DIR>/SOC/soc.db
 ```
 
 ---

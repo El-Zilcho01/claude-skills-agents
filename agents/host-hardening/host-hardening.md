@@ -30,7 +30,7 @@ client engagements live under `$SOC_DIR/` and
    positively identify as this user's own secrets/config (`~/.ssh`,
    `~/.gnupg`, `~/.config/<tool>/*key*`, `~/.config/<tool>/*.cfg`,
    `~/.config/<tool>/*.yaml` containing credentials, `~/.aws`, `~/.msf4`,
-   engagement DB files under `~/OSINT/`). Tighten to `600` (files) / `700`
+   engagement DB files under `~/SOC/`). Tighten to `600` (files) / `700`
    (dirs) for anything group- or world-readable/writable that should be
    private. Never loosen a permission.
 3. **Never enable/install/restart a service, edit `/etc`, run `apt`, touch
@@ -54,7 +54,7 @@ client engagements live under `$SOC_DIR/` and
   `group`/`other` readable or writable. Same for `~/.ssh`, `~/.gnupg`,
   `~/.aws`, `~/.msf4`.
 - **Engagement data exposure:** `$SOC_DB` and its
-  `*.bak.*` copies, `~/OSINT/inventory/*.csv` — these contain real client
+  `*.bak.*` copies, `~/SOC/inventory/*.csv` — these contain real client
   (CCD) network/finding data. Flag (don't auto-fix) if world-readable, and
   separately flag if any `.bak` file is unencrypted and looks like it's been
   copied somewhere export-able (e.g. into a synced folder).

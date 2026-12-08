@@ -98,8 +98,8 @@ meanings, and no other modal verbs for requirements.
 
 1. **`ste_lint.py`** (always available; seeded by `/setup-soc` Step 9b):
    ```bash
-   python3 ~/OSINT/report-templates/ste_lint.py <file.md|file.html>                     # security (default)
-   python3 ~/OSINT/report-templates/ste_lint.py --profile general <file.md|file.html>   # non-security writing
+   python3 ~/SOC/report-templates/ste_lint.py <file.md|file.html>                     # security (default)
+   python3 ~/SOC/report-templates/ste_lint.py --profile general <file.md|file.html>   # non-security writing
    ```
    - `security` profile: **HYBRID-RATING and VOCAB are blocking** (non-zero exit);
      ACRONYM, HEDGE, LENGTH, PLAIN are warnings.
@@ -109,7 +109,7 @@ meanings, and no other modal verbs for requirements.
 2. **Vale** (optional, advisory — broader prose checks from the Microsoft and Google style guides
    plus a custom `SOC` style mirroring the table above). Run only if `vale` is on PATH:
    ```bash
-   vale --config ~/OSINT/report-templates/vale/.vale.ini <file.md|file.html>
+   vale --config ~/SOC/report-templates/vale/.vale.ini <file.md|file.html>
    ```
    Vale never blocks a release on its own; `ste_lint.py` remains the gate. If the styles folder is
-   empty, run `vale --config ~/OSINT/report-templates/vale/.vale.ini sync` once.
+   empty, run `vale --config ~/SOC/report-templates/vale/.vale.ini sync` once.

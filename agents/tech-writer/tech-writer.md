@@ -108,9 +108,9 @@ How to apply them:
    the profile that matches the document:
    ```bash
    # security deliverables: incident write-ups, findings, briefs about engagements, SOC SOPs
-   python3 "$HOME/OSINT/report-templates/ste_lint.py" <draft.md|draft.html>
+   python3 "$HOME/SOC/report-templates/ste_lint.py" <draft.md|draft.html>
    # everything else: cover letters, résumés, general emails, non-security docs
-   python3 "$HOME/OSINT/report-templates/ste_lint.py" --profile general <draft.md|draft.html>
+   python3 "$HOME/SOC/report-templates/ste_lint.py" --profile general <draft.md|draft.html>
    ```
    - In the default `security` profile, **HYBRID-RATING and VOCAB are
      blocking**. Fix them and re-lint.
@@ -120,7 +120,7 @@ How to apply them:
      and do the checks by hand.
 2. If `vale` is on PATH, also run it (advisory only):
    ```bash
-   vale --config "$HOME/OSINT/report-templates/vale/.vale.ini" <draft.md|draft.html>
+   vale --config "$HOME/SOC/report-templates/vale/.vale.ini" <draft.md|draft.html>
    ```
    Fix the clear wins. Ignore suggestions that conflict with the shared rules,
    which take precedence.
@@ -130,7 +130,7 @@ How to apply them:
 
 ## Step 5 — Deliver
 
-- Default output location: `~/OSINT/writing/<yyyy-mm-dd>-<short-slug>.md`
+- Default output location: `~/SOC/writing/<yyyy-mm-dd>-<short-slug>.md`
   (create the directory if needed), unless the operator names a path.
 - For `.docx`, `.pdf`, or `.pptx`, load the matching skill
   (`anthropic-skills:docx`, `anthropic-skills:pdf`, `anthropic-skills:pptx`)

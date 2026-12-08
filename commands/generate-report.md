@@ -36,7 +36,7 @@ Read the operator config (use `$HOME` explicitly, not a bare `~` — `~` does no
 or inside some non-interactive contexts, and `setup-soc` writes an absolute path; a `$SOC_CONFIG`
 env override wins if set for non-default layouts):
 ```bash
-cat "${SOC_CONFIG:-$HOME/OSINT/.soc-config}" 2>/dev/null || echo "MISSING"
+cat "${SOC_CONFIG:-$HOME/SOC/.soc-config}" 2>/dev/null || echo "MISSING"
 ```
 
 If the file does not exist:

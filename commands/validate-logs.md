@@ -33,7 +33,7 @@ to supply the missing values before proceeding.
 
 Read the operator config:
 ```bash
-cat ~/OSINT/.soc-config 2>/dev/null || echo "MISSING"
+cat ~/SOC/.soc-config 2>/dev/null || echo "MISSING"
 ```
 If missing: "SOC workspace is not set up. Run `/setup-soc` first." — then stop. Otherwise parse
 `SOC_DIR`, `SOC_DB`, and operator identity as in the other skills.

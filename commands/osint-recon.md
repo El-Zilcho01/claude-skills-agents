@@ -21,7 +21,7 @@ If any argument is missing, query the DB for active engagements and ask the user
 
 Read the operator config:
 ```bash
-cat ~/OSINT/.soc-config 2>/dev/null || echo "MISSING"
+cat ~/SOC/.soc-config 2>/dev/null || echo "MISSING"
 ```
 
 If the file does not exist:

@@ -124,8 +124,8 @@ Work through every dimension. Skip one only if it does not apply, and say so.
 
 Optional automated assist — run if available, treat as input, not verdict:
 ```bash
-python3 "$HOME/OSINT/report-templates/ste_lint.py" [--profile general] <file>
-vale --config "$HOME/OSINT/report-templates/vale/.vale.ini" <file>
+python3 "$HOME/SOC/report-templates/ste_lint.py" [--profile general] <file>
+vale --config "$HOME/SOC/report-templates/vale/.vale.ini" <file>
 grep -nE '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|password\s*[:=])' <file>
 ```
 
@@ -163,7 +163,7 @@ clean document, because the tool misses personal names in prose. Still read for 
 
 ## Step 5 — Deliver
 
-Write the review to `~/OSINT/reviews/<yyyy-mm-dd>-<short-slug>-review.md`
+Write the review to `~/SOC/reviews/<yyyy-mm-dd>-<short-slug>-review.md`
 (create the directory if needed) unless the operator names a path. Format:
 
 ```
