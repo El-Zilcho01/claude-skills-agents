@@ -160,7 +160,7 @@ Usage rules (from the 2026-10-24 review):
   client hosts readable for remediation).
 
 ## Blue-team log-triage stack ("validate logs / did detection fire")
-Full inventory + exact commands: `~/scans/TOOLING.md`. Refresh each before triage:
+Full inventory + exact commands: `~/SOC/docs/TOOLING.md`. Refresh each before triage:
 - **Windows EVTX** — `chainsaw` (+ `~/sigma`, `git -C ~/sigma pull`) and `hayabusa` (`/opt/hayabusa`,
   `hayabusa update-rules`): two independent Sigma engines to cross-check. `evtx_dump.py` for raw parsing.
 - **Network** — `zeek` (pcap→logs, container) + `suricata` + ET Open (`sudo suricata-update`).

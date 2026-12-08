@@ -19,9 +19,9 @@ confirmed action that was **not logged** (visibility gap) or **logged but not al
 
 **Examples:**
 ```
-/validate-logs 2 ~/scans/coc_20260726/evtx/
-/validate-logs 3 ~/scans/coc_20260726/capture.pcap
-/validate-logs 2 ~/scans/coc_20260726/evtx/ 47
+/validate-logs 2 ~/SOC/scans/COC/evtx/
+/validate-logs 3 ~/SOC/scans/COC/capture.pcap
+/validate-logs 2 ~/SOC/scans/COC/evtx/ 47
 ```
 
 If any argument is missing, query the DB for active engagements / their findings and ask the user
@@ -42,7 +42,7 @@ Detect the evidence type and confirm the triage tools are present (skip graceful
 ```bash
 for t in chainsaw hayabusa zeek suricata jq; do which "$t" >/dev/null 2>&1 && echo "$t OK" || echo "$t MISSING"; done
 ```
-Full inventory + exact invocations live in `~/scans/TOOLING.md`.
+Full inventory + exact invocations live in `~/SOC/docs/TOOLING.md`.
 
 **Standing rule — update detection content before triage** (rules go stale fast):
 ```bash

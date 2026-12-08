@@ -145,7 +145,7 @@ and public data sources.
   result on the finding for the report. These are **local log-triage CLIs run via `Bash`** (not
   mcpwn tools): `chainsaw` + `hayabusa` (two independent Sigma engines over EVTX, cross-checked),
   `evtx_dump.py` (raw event presence), `zeek` + `suricata` (pcap → flows/alerts), and `plaso` for
-  cross-artifact timelines. Full inventory + exact commands: `~/scans/TOOLING.md`. **Refresh
+  cross-artifact timelines. Full inventory + exact commands: `~/SOC/docs/TOOLING.md`. **Refresh
   detection content first** per the standing rule (`git -C ~/sigma pull`, `hayabusa update-rules`,
   `sudo suricata-update`). Reading client-provided defender logs is passive w.r.t. the target —
   it stays in your lane. A confirmed action that was **not logged** (visibility gap) or **logged
